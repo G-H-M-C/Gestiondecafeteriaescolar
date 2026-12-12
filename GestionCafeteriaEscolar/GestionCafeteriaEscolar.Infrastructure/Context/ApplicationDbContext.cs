@@ -1,4 +1,4 @@
-﻿using GestionCafeteriaEscolar.Domain.Entities;
+using GestionCafeteriaEscolar.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace GestionCafeteriaEscolar.Infrastructure.Context;
@@ -14,6 +14,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Estudiante> Estudiantes { get; set; }
     public DbSet<Venta> Ventas { get; set; }
     public DbSet<DetalleVenta> DetallesVenta { get; set; }
+    public DbSet<Movimiento> Movimientos { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -22,6 +23,7 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Producto>(entity =>
         {
             entity.Property(p => p.Nombre).IsRequired().HasMaxLength(100);
+            entity.Property(p => p.Categoria).IsRequired().HasMaxLength(40).HasDefaultValue("General");
             entity.Property(p => p.Precio).HasPrecision(18, 2);
         });
 
@@ -56,9 +58,20 @@ public class ApplicationDbContext : DbContext
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
+        modelBuilder.Entity<Movimiento>(entity =>
+        {
+            entity.Property(m => m.Tipo).IsRequired().HasMaxLength(20);
+            entity.Property(m => m.Monto).HasPrecision(18, 2);
+            entity.Property(m => m.Nota).IsRequired().HasMaxLength(200);
+            entity.HasOne<Estudiante>()
+                .WithMany()
+                .HasForeignKey(m => m.EstudianteId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
         modelBuilder.Entity<Producto>().HasData(
-            new Producto { Id = 1, Nombre = "Sándwich de jamón", Precio = 25, Stock = 50 },
-            new Producto { Id = 2, Nombre = "Jugo de naranja", Precio = 15, Stock = 40 });
+            new Producto { Id = 1, Nombre = "Sándwich de jamón", Categoria = "Comidas", Precio = 25, Stock = 50 },
+            new Producto { Id = 2, Nombre = "Jugo de naranja", Categoria = "Bebidas", Precio = 15, Stock = 40 });
 
         modelBuilder.Entity<Estudiante>().HasData(
             new Estudiante { Id = 1, Nombre = "Ana Torres", Matricula = "EST-001", Grado = "5to A" },
