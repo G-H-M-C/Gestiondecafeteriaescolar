@@ -14,11 +14,22 @@ builder.Services.AddScoped<GenericRepository<Producto>>();
 builder.Services.AddScoped<GenericRepository<Venta>>();
 builder.Services.AddScoped<EstudianteRepository>();
 builder.Services.AddScoped<DetalleVentaRepository>();
+builder.Services.AddScoped<MovimientoRepository>();
 builder.Services.AddScoped<ProductoService>();
 builder.Services.AddScoped<EstudianteService>();
 builder.Services.AddScoped<VentaService>();
 builder.Services.AddScoped<DetalleVentaService>();
+builder.Services.AddScoped<MovimientoService>();
 builder.Services.AddControllers();
+
+// CORS: permite que el frontend (React con Vite, puerto 5173) llame a esta API desde el navegador.
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -36,7 +47,13 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseHttpsRedirection();
+// En desarrollo el frontend usa http://localhost:5039, por eso solo se redirige a HTTPS fuera de desarrollo.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
+
+app.UseCors("Frontend");
 
 app.UseAuthorization();
 

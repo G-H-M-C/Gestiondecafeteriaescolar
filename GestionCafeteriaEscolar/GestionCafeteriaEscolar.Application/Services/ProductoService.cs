@@ -1,4 +1,4 @@
-﻿using GestionCafeteriaEscolar.Application.Core;
+using GestionCafeteriaEscolar.Application.Core;
 using GestionCafeteriaEscolar.Application.Dtos;
 using GestionCafeteriaEscolar.Domain.Entities;
 using GestionCafeteriaEscolar.Infrastructure.Core;
@@ -48,6 +48,7 @@ public class ProductoService
         var producto = new Producto
         {
             Nombre = dto.Nombre.Trim(),
+            Categoria = LimpiarCategoria(dto.Categoria),
             Precio = dto.Precio,
             Stock = dto.Stock
         };
@@ -72,6 +73,7 @@ public class ProductoService
         }
 
         producto.Nombre = dto.Nombre.Trim();
+        producto.Categoria = LimpiarCategoria(dto.Categoria);
         producto.Precio = dto.Precio;
         producto.Stock = dto.Stock;
         await _productoRepository.UpdateAsync(producto);
@@ -129,12 +131,18 @@ public class ProductoService
         return null;
     }
 
+    private static string LimpiarCategoria(string? categoria)
+    {
+        return string.IsNullOrWhiteSpace(categoria) ? "General" : categoria.Trim();
+    }
+
     private static ProductoResponseDto ToResponse(Producto producto)
     {
         return new ProductoResponseDto
         {
             Id = producto.Id,
             Nombre = producto.Nombre,
+            Categoria = producto.Categoria,
             Precio = producto.Precio,
             Stock = producto.Stock
         };

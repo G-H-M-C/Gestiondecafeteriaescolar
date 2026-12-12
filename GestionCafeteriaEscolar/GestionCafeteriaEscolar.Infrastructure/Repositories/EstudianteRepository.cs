@@ -1,4 +1,4 @@
-﻿using GestionCafeteriaEscolar.Domain.Entities;
+using GestionCafeteriaEscolar.Domain.Entities;
 using GestionCafeteriaEscolar.Infrastructure.Context;
 using GestionCafeteriaEscolar.Infrastructure.Core;
 using Microsoft.EntityFrameworkCore;
@@ -20,5 +20,10 @@ public class EstudianteRepository : GenericRepository<Estudiante>
     public async Task<bool> HasVentasAsync(int estudianteId)
     {
         return await _context.Ventas.AnyAsync(v => v.EstudianteId == estudianteId);
+    }
+
+    public async Task<bool> HasMovimientosAsync(int estudianteId)
+    {
+        return await _context.Movimientos.AnyAsync(m => m.EstudianteId == estudianteId);
     }
 }

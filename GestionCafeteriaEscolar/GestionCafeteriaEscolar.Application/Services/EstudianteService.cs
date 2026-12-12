@@ -1,4 +1,4 @@
-﻿using GestionCafeteriaEscolar.Application.Core;
+using GestionCafeteriaEscolar.Application.Core;
 using GestionCafeteriaEscolar.Application.Dtos;
 using GestionCafeteriaEscolar.Domain.Entities;
 using GestionCafeteriaEscolar.Infrastructure.Repositories;
@@ -100,6 +100,12 @@ public class EstudianteService
         if (tieneVentas)
         {
             return ServiceResult<bool>.Invalid("No se puede eliminar el estudiante porque tiene ventas registradas.");
+        }
+
+        var tieneMovimientos = await _estudianteRepository.HasMovimientosAsync(id);
+        if (tieneMovimientos)
+        {
+            return ServiceResult<bool>.Invalid("No se puede eliminar el estudiante porque tiene movimientos de fiado o fondos.");
         }
 
         await _estudianteRepository.DeleteAsync(estudiante);

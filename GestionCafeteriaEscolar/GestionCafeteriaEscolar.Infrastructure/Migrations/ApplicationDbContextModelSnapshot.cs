@@ -103,6 +103,44 @@ namespace GestionCafeteriaEscolar.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GestionCafeteriaEscolar.Domain.Entities.Movimiento", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("EstudianteId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Monto")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Nota")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int?>("VentaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EstudianteId");
+
+                    b.ToTable("Movimientos");
+                });
+
             modelBuilder.Entity("GestionCafeteriaEscolar.Domain.Entities.Producto", b =>
                 {
                     b.Property<int>("Id")
@@ -110,6 +148,13 @@ namespace GestionCafeteriaEscolar.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Categoria")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasDefaultValue("General");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
@@ -131,6 +176,7 @@ namespace GestionCafeteriaEscolar.Infrastructure.Migrations
                         new
                         {
                             Id = 1,
+                            Categoria = "Comidas",
                             Nombre = "Sándwich de jamón",
                             Precio = 25m,
                             Stock = 50
@@ -138,6 +184,7 @@ namespace GestionCafeteriaEscolar.Infrastructure.Migrations
                         new
                         {
                             Id = 2,
+                            Categoria = "Bebidas",
                             Nombre = "Jugo de naranja",
                             Precio = 15m,
                             Stock = 40
@@ -181,6 +228,15 @@ namespace GestionCafeteriaEscolar.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("VentaId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GestionCafeteriaEscolar.Domain.Entities.Movimiento", b =>
+                {
+                    b.HasOne("GestionCafeteriaEscolar.Domain.Entities.Estudiante", null)
+                        .WithMany()
+                        .HasForeignKey("EstudianteId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
